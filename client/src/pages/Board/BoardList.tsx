@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../lib/axios';
-import DOMPurify from 'dompurify';
 import { Link, useSearchParams } from 'react-router';
 import { useAuthStore } from '../../store/useAuthStore';
 
@@ -70,7 +69,7 @@ const BoardList: React.FC<BoardListProps> = ({ category }) => {
                         params: { category, page: page }
                     });
 
-                    setPosts(res.data.posts.map((post) => ({ ...post, title: DOMPurify.sanitize(post.title) })));
+                    setPosts(res.data.posts);
                 }
                 setTotalPage(res.data.totalPage);
             } catch (err) {
@@ -101,19 +100,20 @@ const BoardList: React.FC<BoardListProps> = ({ category }) => {
             </div>
 
             <div className="overflow-x-auto bg-base-100 shadow-md">
-                <table className="table w-full">
+                <table className="table table-fixed w-full">
                     <thead className="bg-base-200">
                         <tr>
-                            <th className="w-16 text-center">번호</th>
+                            <th className="w-12 px-2 sm:w-16 sm:px-4 text-center">번호</th>
                             <th>제목</th>
-                            <th className="w-20 text-center">작성자</th>
+                            <th className="w-20 px-2 sm:w-36 sm:px-4 text-center">작성자</th>
                             <th className="hidden sm:table-cell w-20 text-center">날짜</th>
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
                             Array.from({ length: 10 }, (_, k) => `tr-skeleton-${k}`).map(e => <tr key={e}>
-                                <td colSpan={4}><div className='skeleton h-4 w-full' /></td>
+                                <td colSpan={3}><div className='skeleton h-4 w-full' /></td>
+                                <td className="hidden sm:table-cell"><div className='skeleton h-4 w-full' /></td>
                             </tr>)
                         ) : posts.length === 0 ? (
                             <tr>
@@ -122,13 +122,13 @@ const BoardList: React.FC<BoardListProps> = ({ category }) => {
                         ) : (
                             posts.map((post, index) => (
                                 <tr key={post.urlid} className="hover">
-                                    <td className="text-center">{(page - 1) * 20 + index + 1}</td>
-                                    <td>
+                                    <td className="px-2 sm:px-4 text-center">{(page - 1) * 20 + index + 1}</td>
+                                    <td className="truncate" title={post.title}>
                                         <Link to={category === 'cnunotice' ? `/board/cnunotice/${post.urlid}` : `/board/${post.urlid}`} className="hover:underline font-medium">
                                             {post.title}
                                         </Link>
                                     </td>
-                                    <td className="text-center opacity-70">{post.author.name || '익명'}</td>
+                                    <td className="px-2 sm:px-4 text-center opacity-70 truncate" title={post.author.name || '익명'}>{post.author.name || '익명'}</td>
                                     <td className="hidden sm:table-cell text-center opacity-70">{post.createdAt ? new Date(post.createdAt).toLocaleDateString('ko-KR', { month: '2-digit', day: '2-digit' }) : ''}</td>
                                 </tr>
                             ))

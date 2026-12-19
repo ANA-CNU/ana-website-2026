@@ -61,7 +61,6 @@ const PostDetail: React.FC = () => {
                 const res = await api.get<PostDetailResponse>(`/api/board/post/cnunotice/${urlid}`);
 
                 const post = res.data.post;
-                post.title = DOMPurify.sanitize(post.title);
                 post.markdown_content = DOMPurify.sanitize(post.markdown_content);
                 setPost(post);
             } catch (err) {

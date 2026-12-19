@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import api from '../../lib/axios';
 import { useParams, useNavigate } from 'react-router';
 import { useAuthStore } from '../../store/useAuthStore';
-import DOMPurify from 'dompurify';
 import useToastStore from '../../store/useToastStore';
 
 interface Image {
@@ -52,7 +51,6 @@ const GalleryDetail: React.FC = () => {
         api.get<AlbumDetailResponse>(`/api/gallery/album/${urlid}`)
             .then(res => {
                 if (res.data.success) {
-                    res.data.album.content = DOMPurify.sanitize(res.data.album.content);
                     setAlbum(res.data.album);
                 }
             })
