@@ -73,7 +73,7 @@ export default () => {
     }
     const localVerify: LocalVerifyFunction = async (userid, password, done) => {
         try {
-            const user = await User.findOne({ userid: userid });
+            const user = await User.findOne({ userid: userid }).select('+password');
             if (!user) {
                 return done(new ExpressError(401, '아이디 또는 비밀번호가 잘못되었습니다.'));
             }

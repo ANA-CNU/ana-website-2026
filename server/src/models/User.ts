@@ -22,6 +22,7 @@ const UserSchema: Schema = new Schema({
     },
     password: { // 비밀번호 (bcrypt로 암호화 함 걱정 ㄴㄴ, 소셜 회원가입 하면 비번 필요없으니까 required 비웠음)
         type: String,
+        select: false // 응답에 해시가 섞여 나가지 않게 기본 조회에서 제외
     },
     googleid: { // 구글 연동 목적
         type: String,
