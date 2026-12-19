@@ -61,15 +61,10 @@ const PostDetail: React.FC = () => {
                 const res = await api.get<PostDetailResponse>(`/api/board/post/${urlid}`);
                 if (res.data.success) {
                     const post = res.data.post;
-                    post.title = DOMPurify.sanitize(post.title);
                     post.content = DOMPurify.sanitize(post.content);
 
-                    const comments = res.data.comments.map((com) => ({
-                        ...com,
-                        content: DOMPurify.sanitize(com.content)
-                    }))
                     setPost(post);
-                    setComments(comments);
+                    setComments(res.data.comments);
                 }
             } catch (err) {
                 console.error(err);
@@ -96,7 +91,7 @@ const PostDetail: React.FC = () => {
 
     const handleCommentSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!commentContent.trim()) return;
+        if (submitting || !commentContent.trim()) return;
         setSubmitting(true);
         try {
             const res = await api.post(`/api/board/comment/${urlid}`, { content: commentContent });
@@ -114,6 +109,12 @@ const PostDetail: React.FC = () => {
         } finally {
             setSubmitting(false);
         }
+    };
+
+    const handleCommentKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        // 사파리는 한글 조합을 끝내는 Enter의 isComposing이 false라서 keyCode 229도 확인
+        if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return;
+        handleCommentSubmit(e);
     };
 
     const handleCommentDelete = async (commentId: string) => {
@@ -167,12 +168,13 @@ const PostDetail: React.FC = () => {
 
                 {user?.member &&
                     <form onSubmit={handleCommentSubmit} className="mb-6 flex gap-2">
-                        <input
-                            type="text"
-                            className="input input-bordered w-full"
+                        <textarea
+                            rows={2}
+                            className="textarea w-full"
                             placeholder="댓글을 작성하세요..."
                             value={commentContent}
                             onChange={(e) => setCommentContent(e.target.value)}
+                            onKeyDown={handleCommentKeyDown}
                         />
                         <button type="submit" className="btn btn-primary" disabled={submitting}>등록</button>
                     </form>
@@ -190,7 +192,7 @@ const PostDetail: React.FC = () => {
                                     }
                                 </div>
                             </div>
-                            <p className="text-sm">{comment.content}</p>
+                            <p className="text-sm whitespace-pre-wrap break-words">{comment.content}</p>
                         </div>
                     ))}
                 </div>
