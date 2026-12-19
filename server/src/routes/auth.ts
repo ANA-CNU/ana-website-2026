@@ -174,11 +174,10 @@ router.get('/google/callback', (req, res, next) => {
             return res.redirect(`${process.env.CLIENT_URL as string}/register/social?registerToken=${registerToken}`);
         }
 
-        const accessToken = generateAccessToken(user);
         const refreshToken = generateRefreshToken(user);
 
         res.cookie('refreshToken', refreshToken, cookieConfig);
-        res.redirect(`${process.env.CLIENT_URL as string}/login/success?accessToken=${accessToken}`);
+        res.redirect(`${process.env.CLIENT_URL as string}/login/success`);
     })(req, res, next);
 })
 
@@ -193,11 +192,10 @@ router.get('/github/callback', (req, res, next) => {
             return res.redirect(`${process.env.CLIENT_URL as string}/register/social?registerToken=${registerToken}`);
         }
 
-        const accessToken = generateAccessToken(user);
         const refreshToken = generateRefreshToken(user);
 
         res.cookie('refreshToken', refreshToken, cookieConfig);
-        res.redirect(`${process.env.CLIENT_URL as string}/login/success?accessToken=${accessToken}`);
+        res.redirect(`${process.env.CLIENT_URL as string}/login/success`);
     })(req, res, next);
 })
 
