@@ -73,7 +73,7 @@ export default () => {
     }
     const localVerify: LocalVerifyFunction = async (userid, password, done) => {
         try {
-            const user = await User.findOne({ userid: userid });
+            const user = await User.findOne({ userid: userid }).select('+password');
             if (!user) {
                 return done(new ExpressError(401, '아이디 또는 비밀번호가 잘못되었습니다.'));
             }
@@ -107,7 +107,12 @@ export default () => {
     }
     const jwtVerify = async (payload: TokenUser, done: JwtVerifiedCallback) => {
         try {
-            const user: TokenUser = { userid: payload.userid, name: payload.name, admin: payload.admin, member: payload.member }
+            if (payload.type !== 'access') return done(new ExpressError(401, '유효하지 않은 토큰입니다.'));
+
+            const dbUser = await User.findOne({ userid: payload.userid });
+            if (!dbUser) return done(new ExpressError(401, '유저를 찾을 수 없습니다.'));
+
+            const user: TokenUser = { userid: dbUser.userid, name: dbUser.name, admin: dbUser.admin, member: dbUser.member }
             return done(null, user);
         } catch (error) {
             return done(error);

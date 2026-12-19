@@ -25,6 +25,7 @@ const cookieConfig: CookieOptions = {
 
 const generateRegisterToken = (user: TokenUser): string => {
     const payload: TokenUser = {
+        type: 'register',
         name: user.name,
         userid: user.userid,
         admin: user.admin,
@@ -37,6 +38,7 @@ const generateRegisterToken = (user: TokenUser): string => {
 
 const generateAccessToken = (user: TokenUser): string => {
     const payload: TokenUser = {
+        type: 'access',
         name: user.name,
         userid: user.userid,
         admin: user.admin,
@@ -47,6 +49,7 @@ const generateAccessToken = (user: TokenUser): string => {
 
 const generateRefreshToken = (user: TokenUser): string => {
     const payload: TokenUser = {
+        type: 'refresh',
         name: user.name,
         userid: user.userid,
         admin: user.admin,
@@ -94,15 +97,19 @@ router.post('/refresh', async (req, res) => {
     if (!refreshToken) { throw new ExpressError(401, 'No Token'); }
 
     const payload = jwt.verify(refreshToken, process.env.JWT_SECRET as string) as TokenUser;
+    if (payload.type !== 'refresh') throw new ExpressError(401, '다시 로그인해주세요.');
 
-    const isMember = await checkMember(payload.userid);
-    if (payload.member != isMember) {
-        await User.updateOne({ userid: payload.userid }, { member: isMember });
+    const dbUser = await User.findOne({ userid: payload.userid });
+    if (!dbUser) throw new ExpressError(401, '유저를 찾을 수 없습니다.');
+
+    const isMember = await checkMember(dbUser.userid);
+    if (dbUser.member != isMember) {
+        await User.updateOne({ userid: dbUser.userid }, { member: isMember });
     }
     const user: TokenUser = {
-        name: payload.name,
-        userid: payload.userid,
-        admin: payload.admin,
+        name: dbUser.name,
+        userid: dbUser.userid,
+        admin: dbUser.admin,
         member: isMember
     }
     const newAccessToken = generateAccessToken(user);
@@ -167,11 +174,10 @@ router.get('/google/callback', (req, res, next) => {
             return res.redirect(`${process.env.CLIENT_URL as string}/register/social?registerToken=${registerToken}`);
         }
 
-        const accessToken = generateAccessToken(user);
         const refreshToken = generateRefreshToken(user);
 
         res.cookie('refreshToken', refreshToken, cookieConfig);
-        res.redirect(`${process.env.CLIENT_URL as string}/login/success?accessToken=${accessToken}`);
+        res.redirect(`${process.env.CLIENT_URL as string}/login/success`);
     })(req, res, next);
 })
 
@@ -186,11 +192,10 @@ router.get('/github/callback', (req, res, next) => {
             return res.redirect(`${process.env.CLIENT_URL as string}/register/social?registerToken=${registerToken}`);
         }
 
-        const accessToken = generateAccessToken(user);
         const refreshToken = generateRefreshToken(user);
 
         res.cookie('refreshToken', refreshToken, cookieConfig);
-        res.redirect(`${process.env.CLIENT_URL as string}/login/success?accessToken=${accessToken}`);
+        res.redirect(`${process.env.CLIENT_URL as string}/login/success`);
     })(req, res, next);
 })
 
@@ -199,6 +204,7 @@ router.post('/social/register', validateSocialRegister, async (req: Request, res
     if (!registerToken || !userid || !name) throw new ExpressError(400, '토큰 또는 입력값이 누락되었습니다.');
 
     const decoded = jwt.verify(registerToken, process.env.JWT_SECRET as string) as TokenUser;
+    if (decoded.type !== 'register') throw new ExpressError(400, '유효하지 않은 가입 토큰입니다. 소셜 로그인을 다시 시도해주세요.');
 
     const existUser = await User.findOne({ [`${decoded.provider}id`]: decoded.profileid });
     if (existUser) throw new ExpressError(409, '이미 가입된 계정입니다.');

@@ -64,6 +64,7 @@ export const useAuthStore = create<AuthState>()(
         {
             name: 'auth-storage', // name of item in the storage (must be unique)
             storage: createJSONStorage(() => localStorage), // (optional) by default, 'localStorage' is used
+            partialize: (state) => ({ user: state.user, isLogin: state.isLogin }), // accessToken은 메모리에만 둠
         }
     )
 );

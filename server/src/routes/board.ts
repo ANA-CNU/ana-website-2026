@@ -20,7 +20,7 @@ const router = Router();
 // 일반 게시글 R
 router.get('/posts', async (req, res) => {
     const page = Number(req.query.page || 1);
-    const category = (req.query.category as string) || 'free';
+    const category = (req.query.category as IPost['category']) || 'free';
 
     if (!['free', 'notice', 'algorithm'].includes(category)) throw new ExpressError(404, '그런 카테고리 없습니다');
 

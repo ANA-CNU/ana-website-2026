@@ -8,7 +8,7 @@ import { TokenUser } from '../types/jwt';
 import User, { IUser } from '../models/User';
 import mongoose from 'mongoose';
 import Album, { IAlbum } from '../models/Album';
-import { upload } from './image';
+import { checkUploader, saveImages, upload, uploadError } from './image';
 import Image, { IImage } from '../models/Image';
 import telegramMessage from '../Utils/telegramMessage';
 
@@ -27,7 +27,7 @@ router.get('/album/:urlid', async (req, res) => {
     res.json({ success: true, album: album });
 })
 
-router.post('/album', authJwt, upload.array('images'), async (req, res) => {
+router.post('/album', authJwt, checkUploader, upload.array('images'), saveImages, async (req, res) => {
     const tokenUser = req.user as TokenUser;
     const user = await User.findOne({ userid: tokenUser.userid }) as IUser;
 
@@ -70,6 +70,8 @@ router.delete('/album/:urlid', authJwt, async (req, res) => {
     await album.deleteOne();
     res.json({ success: true });
 })
+
+router.use(uploadError);
 
 
 

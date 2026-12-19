@@ -34,7 +34,7 @@ api.interceptors.response.use(
             originalRequest._retry = true;
 
             try {
-                const res = await axios.post('/api/auth/refresh');
+                const res = await axios.post('/api/auth/refresh', null, { baseURL: import.meta.env.VITE_SERVER_URL, withCredentials: true });
                 if (res.data.success) {
                     const newAccessToken = res.data.accessToken;
 

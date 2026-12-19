@@ -3,6 +3,7 @@ export interface TokenUser {
     userid: string,
     admin: boolean,
     member: boolean,
+    type?: 'access' | 'refresh' | 'register',
     isnew?: boolean,
     provider?: 'google' | 'github',
     profileid?: string
